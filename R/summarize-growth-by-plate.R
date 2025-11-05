@@ -53,6 +53,9 @@
 #'                   96-well plate.
 #' @param height_    The number of plate rows. Defaults to 8 for typical
 #'                   96-well plates.
+#' @param layout_dir  The direction in which plots are filled across the plate layout.
+#'                    Use `"col"` to fill plots by column (default) or `"row"` to fill
+#'                    plots by row.
 #' @return           A data.table containing the summary metrics and residual
 #'                   error from the fit of the logistic curve to the data.
 #'                   The names of the input columns are used to identify each
@@ -87,7 +90,8 @@ SummarizeGrowthByPlate <- function(plate,
                                    plot_fit = FALSE,
                                    plot_file = "growthcurver.pdf",
                                    width_ = 12,
-                                   height_ = 8) {
+                                   height_ = 8,
+                                   layout_dir = c("col", "row")) {
 
   # make sure that the input is a data.frame
   if (is.data.frame(plate) != TRUE) {
@@ -133,8 +137,13 @@ SummarizeGrowthByPlate <- function(plate,
                      stringsAsFactors = FALSE)
 
   if (plot_fit == TRUE) {
+    layout_dir = match.arg(layout_dir)
     grDevices::cairo_pdf(plot_file, width = width_, height = height_)
-    old_par <- graphics::par(mfcol = c(height_, width_), mar = c(0.25, 0.25, 0.25, 0.25))
+    if (layout_dir == "col") {
+      old_par <- graphics::par(mfcol = c(height_, width_), mar = c(0.25, 0.25, 0.25, 0.25))
+    } else if(layout_dir == "row") {
+      old_par <- graphics::par(mfrow = c(height_, width_), mar = c(0.25, 0.25, 0.25, 0.25))
+    }
     idx_to_plot <- length(plate$time) * 1:20 / 20
     y_lim_max <- max(plate[,setdiff(names(plate), "time")]) -
                  min(plate[,setdiff(names(plate), "time")])
